@@ -1,0 +1,80 @@
+name: Deploy WordPress Plugin
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'plugins/am-professional-profile/**'
+      - '.github/workflows/deploy-plugin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-plugin
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Validate PHP
+        run: |
+          find plugins/am-professional-profile \
+            -type f -name '*.php' \
+            -print0 | xargs -0 -n1 php -l
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Configure known hosts
+        env:
+          KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy plugin via SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          REMOTE_PATH: ${{ secrets.SFTP_PLUGIN_PATH }}
+        run: |
+          lftp --env-password \
+            -u "$SFTP_USERNAME" \
+            -p "$SFTP_PORT" \
+            "sftp://$SFTP_HOST" <<EOF
+          set cmd:fail-exit yes
+          set net:max-retries 2
+          set net:timeout 30
+          set sftp:auto-confirm no
+          set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no"
+
+          mirror --reverse --verbose \
+            --exclude-glob .DS_Store \
+            --exclude-glob .git* \
+            --exclude-glob .env* \
+            plugins/am-professional-profile/ \
+            "$REMOTE_PATH/"
+
+          bye
+          EOF
