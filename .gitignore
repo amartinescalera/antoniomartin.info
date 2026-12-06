@@ -1,0 +1,23 @@
+# Environment
+.env
+
+# Backups
+backups/*
+!backups/.gitkeep
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Dependencies
+node_modules/
+vendor/
+
+# Logs
+*.log
+
+# Build
+dist/

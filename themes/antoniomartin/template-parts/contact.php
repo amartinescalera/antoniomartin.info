@@ -1,0 +1,1 @@
+<section class="section alt" id="contact"><div class="wrap profile-copy"><h2>Let’s connect</h2><p>Interested in software architecture, applied AI or data engineering? Connect with me through my professional channels.</p><div class="social-links"><?php am_social_links(); ?></div></div></section>

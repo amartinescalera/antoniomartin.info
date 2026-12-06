@@ -1,0 +1,2 @@
+<?php $profile=am_profile(); ?>
+<section class="section" id="education"><div class="wrap"><h2>Education &amp; specialisations</h2><div class="cards"><?php foreach ($profile['education'] as $item): ?><article class="tile"><p class="tag"><?php echo esc_html($item[2]); ?></p><h3><?php echo esc_html($item[0]); ?></h3><p><?php echo esc_html($item[1]); ?></p></article><?php endforeach; ?></div></div></section>
