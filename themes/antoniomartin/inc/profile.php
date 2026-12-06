@@ -27,3 +27,4 @@ function am_profile() {
         'internships'=>['Telefónica · London · 2005 – 2007','IFS Defence · London · 2004','Indra · Madrid · Summer 2003','Comillas Pontifical University · Madrid · 2001, 2002 and 2003'],
     ]);
 }
+add_filter('am_professional_profile',function($p){$r=json_decode(file_get_contents(__DIR__.'/resume.en.json'),true);if (!is_array($r)) return $p;$p['resume']=$r;return $p;},5);

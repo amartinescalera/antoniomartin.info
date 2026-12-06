@@ -1,4 +1,3 @@
-
 name: antoniomartin-wordpress
 
 services:
@@ -34,6 +33,7 @@ services:
       - ./themes/antoniomartin:/var/www/html/wp-content/themes/antoniomartin
       - ./plugins/am-professional-profile:/var/www/html/wp-content/plugins/am-professional-profile
       - ./config/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./config/.htaccess:/var/www/html/.htaccess:rw
 
     networks:
       - wordpress-network
@@ -101,7 +101,7 @@ services:
       - wordpress_data:/var/www/html
       - ./themes/antoniomartin:/var/www/html/wp-content/themes/antoniomartin
       - ./plugins/am-professional-profile:/var/www/html/wp-content/plugins/am-professional-profile
-      - ./backups:/backups
+      - ./config/.htaccess:/var/www/html/.htaccess:rw
 
     user: "33:33"
 
